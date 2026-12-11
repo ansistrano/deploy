@@ -53,6 +53,42 @@
       when:
         - ansistrano_release_path is defined
         - not ansistrano_release_activated
+        - not (ansistrano_keep_failed_release | default(false) | bool)
+
+    # Failed releases are moved out of the releases folder so that rollbacks and
+    # release pruning (both of which pick releases by mtime) never select them
+    - name: ANSISTRANO | Keep failed release outside the releases folder
+      when:
+        - ansistrano_release_path is defined
+        - not ansistrano_release_activated
+        - ansistrano_keep_failed_release | default(false) | bool
+      block:
+        - name: ANSISTRANO | Check whether the failed release exists
+          stat:
+            path: "{{ ansistrano_release_path }}"
+          register: ansistrano_failed_release
+
+        # A retry can fail before creating a release. Preserve the previous
+        # failed release unless there is a new one to replace it.
+        - name: ANSISTRANO | Archive the existing failed release
+          when: ansistrano_failed_release.stat.exists
+          block:
+            - name: ANSISTRANO | Ensure failed releases folder exists
+              file:
+                path: "{{ ansistrano_deploy_to }}/{{ ansistrano_failed_releases_dir }}"
+                state: directory
+
+            - name: ANSISTRANO | Remove previous failed release with the same version
+              file:
+                path: "{{ ansistrano_deploy_to }}/{{ ansistrano_failed_releases_dir }}/{{ ansistrano_release_version }}"
+                state: absent
+
+            - name: ANSISTRANO | Move failed release to the failed releases folder
+              command: >-
+                mv {{ ansistrano_release_path | quote }}
+                {{ (ansistrano_deploy_to ~ '/' ~ ansistrano_failed_releases_dir ~ '/' ~ ansistrano_release_version) | quote }}
+              args:
+                removes: "{{ ansistrano_release_path }}"
 
     - fail:
         msg: >-

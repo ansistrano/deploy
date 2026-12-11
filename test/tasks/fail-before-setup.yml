@@ -1,0 +1,4 @@
+---
+- name: Fail before setup step
+  fail:
+    msg: "Intentional test failure before setup"

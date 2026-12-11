@@ -23,3 +23,6 @@ GitHub.com no longer exposes repositories over Subversion, the SVN test now
 creates a temporary local fixture repository with `svnadmin` and exercises the
 role against a `file://` repository URL instead of relying on an external
 service.
+
+The Mercurial test also creates and commits a temporary local repository, so it
+does not depend on the availability of an external example repository.
