@@ -5,6 +5,34 @@
   vars:
     ansistrano_deploy_to: "/tmp/hg/my-app.com"
   tasks:
+    - name: Create a temporary Hg fixture repository
+      tempfile:
+        state: directory
+        prefix: ansistrano-hg-repo-
+      register: ansistrano_test_hg_repo
+    - name: Initialize Hg fixture repository
+      command:
+        argv:
+          - hg
+          - init
+          - "{{ ansistrano_test_hg_repo.path }}"
+    - name: Create Hg fixture content
+      copy:
+        dest: "{{ ansistrano_test_hg_repo.path }}/hello.c"
+        content: |
+          /* Ansistrano Mercurial integration test fixture. */
+          int main(void) { return 0; }
+    - name: Commit Hg fixture content
+      command:
+        argv:
+          - hg
+          - commit
+          - --addremove
+          - --user
+          - Ansistrano tests
+          - --message
+          - Create integration test fixture
+        chdir: "{{ ansistrano_test_hg_repo.path }}"
     - name: Assert ansistrano_deploy_to path does not exist
       stat:
         path: "{{ ansistrano_deploy_to }}"
@@ -17,7 +45,7 @@
   hosts: all
   vars:
     ansistrano_deploy_via: "hg"
-    ansistrano_hg_repo: https://www.mercurial-scm.org/repo/hello
+    ansistrano_hg_repo: "{{ ansistrano_test_hg_repo.path }}"
     ansistrano_hg_branch: default
     ansistrano_deploy_to: "/tmp/hg/my-app.com"
   roles:
@@ -48,8 +76,13 @@
   hosts: all
   vars:
     ansistrano_deploy_via: "hg"
-    ansistrano_hg_repo: https://www.mercurial-scm.org/repo/hello
+    ansistrano_hg_repo: "{{ ansistrano_test_hg_repo.path }}"
     ansistrano_hg_branch: default
     ansistrano_deploy_to: "/tmp/hg/my-app.com"
   roles:
     - { role: local-ansistrano }
+  post_tasks:
+    - name: Remove Hg fixture repository
+      file:
+        path: "{{ ansistrano_test_hg_repo.path }}"
+        state: absent
