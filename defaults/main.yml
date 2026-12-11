@@ -36,8 +36,12 @@ ansistrano_ensure_basedirs_shared_files_exist: yes
 # Number of releases to keep in your hosts, if 0, unlimited releases will be kept
 ansistrano_keep_releases: 0
 
-# Keep the failed release folder for debugging instead of removing it when a deployment fails
+# Keep the failed release folder for debugging instead of removing it when a deployment fails.
+# It is moved out of the releases folder so rollbacks and release pruning never pick it up.
 ansistrano_keep_failed_release: false
+
+# Folder name (inside ansistrano_deploy_to) where failed releases are kept
+ansistrano_failed_releases_dir: "failed-releases"
 
 # Deployment strategies variables
 

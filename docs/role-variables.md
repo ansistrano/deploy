@@ -10,7 +10,8 @@ vars:
   ansistrano_current_dir: "current" # Softlink name. You should rarely changed it.
   ansistrano_current_via: "symlink" # Deployment strategy who code should be deployed to current path. Options are symlink or rsync
   ansistrano_keep_releases: 0 # Releases to keep after a new deployment. See "Pruning old releases".
-  ansistrano_keep_failed_release: false # Keep the failed release folder for debugging instead of removing it when a deployment fails.
+  ansistrano_keep_failed_release: false # Keep the failed release folder for debugging instead of removing it when a deployment fails. It is moved to ansistrano_failed_releases_dir so rollbacks and pruning ignore it. Kept failed releases are never cleaned up automatically.
+  ansistrano_failed_releases_dir: "failed-releases" # Folder name (inside ansistrano_deploy_to) where failed releases are kept when ansistrano_keep_failed_release is enabled.
 
   # Arrays of directories and files to be shared.
   # The following arrays of directories and files will be symlinked to the current release directory after the 'update-code' step and its callbacks
