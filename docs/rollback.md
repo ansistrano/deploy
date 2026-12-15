@@ -80,8 +80,8 @@ Variables in rollback hooks
 From `ansistrano_rollback_after_setup_tasks_file` on, your tasks can use:
 
 * `{{ ansistrano_releases_path }}`: Path to the releases folder
-* `{{ ansistrano_current_release_version }}`: The release being rolled back from (the newest one)
-* `{{ ansistrano_previous_release_version }}`: The second newest release
+* `{{ ansistrano_current_release_version }}`: The release being rolled back from, the one `current` points to (before rollback 4.1.0: the newest release)
+* `{{ ansistrano_previous_release_version }}`: The release deployed before the current one (before rollback 4.1.0: the second newest release)
 * `{{ ansistrano_rollback_release_version }}`: The release being rolled back to
 * `{{ ansistrano_release_path }}`: Full path to the release being rolled back to
 
