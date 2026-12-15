@@ -6,7 +6,7 @@ Requirements
 
 In order to deploy your apps with Ansistrano, you will need:
 
-* Ansible in your deployer machine
+* Ansible 9 or later (ansible-core 2.16+) in your deployer machine
 * `rsync` on the target machine if you are using either the `rsync`, `rsync_direct`, or `git` deployment strategy or if you are using `ansistrano_current_via = rsync`
 
 Installation

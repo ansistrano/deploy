@@ -18,7 +18,7 @@ Quick Start
 
 Requirements:
 
-* Ansible on the deployer machine
+* Ansible 9 or later (ansible-core 2.16+) on the deployer machine
 * `rsync` on the target machine when using `rsync`, `rsync_direct`, `git`, or `ansistrano_current_via = rsync`
 
 Install:

@@ -78,9 +78,10 @@ vars:
   ansistrano_svn_repo: https://svn.company.com/project # Location of the svn repository
   ansistrano_svn_branch: trunk # What branch from the repository to check out.
   ansistrano_svn_revision: HEAD # What revision from the repository to check out.
+  ansistrano_svn_environment: {} # Dict with environment variables for svn tasks (https://docs.ansible.com/ansible/playbooks_environment.html)
+  # Optional variables, omitted by default
   ansistrano_svn_username: user # SVN authentication username
   ansistrano_svn_password: Pa$$word # SVN authentication password
-  ansistrano_svn_environment: {} # Dict with environment variables for svn tasks (https://docs.ansible.com/ansible/playbooks_environment.html)
 
   # Note for maintainers: GitHub.com no longer serves repositories over the SVN
   # protocol. The integration suite uses a temporary local `file://` SVN

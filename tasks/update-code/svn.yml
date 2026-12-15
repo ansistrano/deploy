@@ -4,8 +4,8 @@
     repo: "{{ ansistrano_svn_repo }}/{{ ansistrano_svn_branch }}"
     dest: "{{ ansistrano_deploy_to }}/{{ ansistrano_repo_dir }}"
     revision: "{{ ansistrano_svn_revision }}"
-    username: "{{ ansistrano_svn_username }}"
-    password: "{{ ansistrano_svn_password }}"
+    username: "{{ ansistrano_svn_username | default(omit) }}"
+    password: "{{ ansistrano_svn_password | default(omit) }}"
     force: yes
   environment: "{{ ansistrano_svn_environment }}"
   register: ansistrano_svn_result_update
@@ -24,8 +24,8 @@
     repo: "{{ ansistrano_deploy_to }}/{{ ansistrano_repo_dir }}"
     dest: "{{ ansistrano_release_path }}"
     revision: "{{ ansistrano_svn_revision }}"
-    username: "{{ ansistrano_svn_username }}"
-    password: "{{ ansistrano_svn_password }}"
+    username: "{{ ansistrano_svn_username | default(omit) }}"
+    password: "{{ ansistrano_svn_password | default(omit) }}"
     export: yes
     force: yes
   environment: "{{ ansistrano_svn_environment }}"

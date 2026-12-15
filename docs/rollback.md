@@ -27,9 +27,11 @@ If you try to rollback with zero or one releases deployed, an error will be rais
 How the rollback works
 ----------------------
 
-1. **Setup**: the role lists the folders in `releases/` and sorts them by modification time. The newest one is taken as the current release, and the second newest as the one to roll back to.
+1. **Setup**: the role reads the `current` symlink to find the live release, and takes the next older folder in `releases/` (by modification time) as the one to roll back to.
 2. **Symlink**: `current` is pointed at the release to roll back to.
-3. **Cleanup**: the current release (the newest one) is deleted, unless `ansistrano_remove_rolled_back` is `no`.
+3. **Cleanup**: the release you rolled back from is deleted, unless `ansistrano_remove_rolled_back` is `no`.
+
+Before rollback 4.1.0, the newest folder in `releases/` was taken as the live release instead of reading `current`.
 
 Each step has a hook before and after it (see the variables below), so you can reload your web server or clear caches just like after a deployment.
 
@@ -45,9 +47,9 @@ ansible-playbook -i hosts rollback.yml -e ansistrano_rollback_to_release=2026031
 Things to keep in mind
 ----------------------
 
-* **The newest release is assumed to be the live one.** The role picks the current release by modification time, not by reading the `current` symlink. If you roll back with `ansistrano_remove_rolled_back: no` and then roll back again, the newer release is still there, so `current` doesn't move further back. Use `ansistrano_rollback_to_release` to be explicit, or remove the newer release first.
-* **The rollback only switches a symlink.** With `ansistrano_current_via: rsync` in the deploy role, `current` is a real folder, not a symlink, and the rollback role can't switch it. Redeploy the previous version instead.
-* **Pass booleans from the command line as JSON.** `-e ansistrano_remove_rolled_back=no` sets the string `"no"`, not a boolean. Use `-e '{"ansistrano_remove_rolled_back": false}'`, or set it in the playbook.
+* **The rollback only switches a symlink.** With `ansistrano_current_via: rsync` in the deploy role, `current` is a real folder, not a symlink. The rollback role stops with an explanation and changes nothing (before 4.1.0 it failed in the `file` module); redeploy the previous version instead.
+* **Keeping rolled back releases.** With `ansistrano_remove_rolled_back: no` you can roll back several times in a row: each run goes one release further back. Before rollback 4.1.0 the kept release was still taken as the live one, so a second rollback didn't move `current`.
+* **Booleans from the command line.** Since rollback 4.1.0, `-e ansistrano_remove_rolled_back=no` works. With older versions, pass a real boolean as JSON: `-e '{"ansistrano_remove_rolled_back": false}'`.
 
 Role variables
 --------------
