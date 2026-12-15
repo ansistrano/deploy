@@ -9,7 +9,7 @@ Ansistrano
 
 **ansistrano.deploy** and **ansistrano.rollback** are Ansible roles to manage application deployments with a Capistrano-style workflow.
 
-Ansistrano supports `rsync`, `rsync_direct`, `git`, `svn`, `hg`, `download`, `download_unarchive`, `s3`, `s3_unarchive`, `gcs`, and `gcs_unarchive`, plus rollback hooks and release pruning.
+Ansistrano supports `rsync`, `rsync_direct`, `copy`, `copy_unarchive`, `git`, `svn`, `hg`, `download`, `download_unarchive`, `s3`, `s3_unarchive`, `gcs`, and `gcs_unarchive`, plus rollback hooks and release pruning.
 
 ![Ansistrano Flow](docs/ansistrano-flow.png)
 

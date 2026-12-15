@@ -101,7 +101,7 @@ Features
 * Rollback in seconds (with ansistrano.rollback role)
 * Customize your deployment with hooks before and after critical steps
 * Save disk space keeping a maximum fixed releases in your hosts
-* Choose between SCP, RSYNC, GIT, SVN, HG, HTTP Download or S3 GET deployment strategies (optional unarchive step included)
+* Choose between copy, rsync, rsync_direct, Git, SVN, Mercurial, HTTP download, Amazon S3 or Google Cloud Storage deployment strategies (optional unarchive step included)
 
 Main workflow
 -------------
