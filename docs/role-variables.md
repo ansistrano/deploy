@@ -7,10 +7,11 @@ vars:
   ansistrano_deploy_to: "/var/www/my-app" # Base path to deploy to.
   ansistrano_version_dir: "releases" # Releases folder name
   ansistrano_shared_dir: "shared" # Shared folder name
-  ansistrano_current_dir: "current" # Softlink name. You should rarely changed it.
+  ansistrano_current_dir: "current" # Softlink name. You should rarely change it.
   ansistrano_current_via: "symlink" # Deployment strategy who code should be deployed to current path. Options are symlink or rsync
   ansistrano_keep_releases: 0 # Releases to keep after a new deployment. See "Pruning old releases".
   ansistrano_keep_failed_release: false # Keep the failed release folder for debugging instead of removing it when a deployment fails. It is moved to ansistrano_failed_releases_dir so rollbacks and pruning ignore it. Kept failed releases are never cleaned up automatically.
+  ansistrano_repo_dir: "repo" # Folder name (inside ansistrano_deploy_to) where the git, svn and hg strategies keep their checkout.
   ansistrano_failed_releases_dir: "failed-releases" # Folder name (inside ansistrano_deploy_to) where failed releases are kept when ansistrano_keep_failed_release is enabled.
 
   # Arrays of directories and files to be shared.
@@ -34,19 +35,30 @@ vars:
   ansistrano_ensure_shared_paths_exist: yes
   ansistrano_ensure_basedirs_shared_files_exist: yes
 
-  # Deployment strategy - method used to deliver code. Options are copy, download, git, rsync, rsync_direct, svn, or s3.
+  # Deployment strategy - method used to deliver code. Options are rsync, rsync_direct, copy, git, svn, hg, download, s3 or gcs.
   ansistrano_deploy_via: rsync
-  # Copy, download and s3 have an optional step to unarchive the downloaded file which can be used by adding _unarchive.
+  # copy, download, s3 and gcs have an optional step to unarchive the downloaded file which can be used by adding _unarchive (copy_unarchive, download_unarchive, s3_unarchive, gcs_unarchive). See "Unarchive options" below.
   # The rsync_direct strategy omits a file copy on the target offering a slight speed increase if you are deploying to shared hosts, are experiancing bad file-performance, or serve static assets from the same host you deploy your app to and rsync many files.
   # You can check all the options inside tasks/update-code folder!
 
   ansistrano_allow_anonymous_stats: yes
 
+  # Optional: the name of the new release folder. By default it is the current UTC timestamp (date -u +%Y%m%d%H%M%SZ).
+  # Set it to the same value on every host when the hosts are deployed in batches (see "Serial deployments").
+  # ansistrano_release_version: "{{ lookup('pipe', 'date -u +%Y%m%d%H%M%SZ') }}"
+
+  # Unarchive options, for the *_unarchive strategies
+  ansistrano_unarchive_owner: "default" # Owner of the extracted files. Set it together with ansistrano_unarchive_group; "default" leaves both to the remote user.
+  ansistrano_unarchive_group: "default" # Group of the extracted files. Set it together with ansistrano_unarchive_owner.
+  ansistrano_unarchive_exclude: [] # Files or folders to leave out of the extraction; wildcards are allowed (ie: ["*.pdf", "docs/"])
+  ansistrano_unarchive_extra_opts: [] # Extra options for the unarchive command, as a list (ie: ["--strip-components=1"])
+
   # Variables used in the rsync/rsync_direct deployment strategy
-  ansistrano_rsync_extra_params: "" # Extra parameters to use when deploying with rsync in a single string. Although Ansible allows an array this can cause problems if we try to add multiple --include args as it was reported in https://github.com/ansistrano/deploy/commit/e98942dc969d4e620313f00f003a7ea2eab67e86
   ansistrano_rsync_set_remote_user: yes # See [ansible synchronize module](http://docs.ansible.com/ansible/synchronize_module.html). Options are yes, no.
-  ansistrano_rsync_path: "" # See [ansible synchronize module](http://docs.ansible.com/ansible/synchronize_module.html). By default is "sudo rsync", it can be overwriten with (example): "sudo -u user rsync".
   ansistrano_rsync_use_ssh_args: no # See [ansible synchronize module](http://docs.ansible.com/ansible/synchronize_module.html). If set yes, use the ssh_args specified in ansible.cfg.
+  # Optional variables, omitted by default. Leave them undefined rather than empty: an empty value is still passed to the module.
+  ansistrano_rsync_extra_params: "--exclude=.git" # Extra parameters to use when deploying with rsync in a single string. Although Ansible allows an array this can cause problems if we try to add multiple --include args as it was reported in https://github.com/ansistrano/deploy/commit/e98942dc969d4e620313f00f003a7ea2eab67e86
+  ansistrano_rsync_path: "sudo -u user rsync" # See [ansible synchronize module](http://docs.ansible.com/ansible/synchronize_module.html). The path to run rsync on the remote host, for example "sudo -u user rsync".
 
   # Variables used in the Git deployment strategy
   ansistrano_git_repo: git@github.com:USERNAME/REPO.git # Location of the git repository
@@ -80,8 +92,9 @@ vars:
 
   # Variables used in the download deployment strategy
   ansistrano_get_url: https://github.com/someproject/somearchive.tar.gz
-  ansistrano_download_force_basic_auth: false # no default as this is only supported from Ansible 2.0
-  ansistrano_download_headers: "" # no default as this is only supported from Ansible 2.0
+  # Optional variables, omitted by default
+  ansistrano_download_force_basic_auth: true # Send the basic auth header upfront, without waiting for a 401
+  ansistrano_download_headers: { "Authorization": "Bearer YOUR_TOKEN" } # Dict of extra HTTP headers for the request
 
   # Variables used in the S3 deployment strategy
   ansistrano_s3_bucket: s3bucket
@@ -93,10 +106,11 @@ vars:
   ansistrano_s3_aws_access_key: YOUR_AWS_ACCESS_KEY
   ansistrano_s3_aws_secret_key: YOUR_AWS_SECRET_KEY
   ansistrano_s3_ignore_nonexistent_bucket: false
+  ansistrano_s3_encrypt: true # Ask S3 for server-side encryption of the object (default: false)
 
   # Variables used in the GCS deployment strategy
   ansistrano_gcs_bucket: gcsbucket
-  ansistrano_gcs_object: gcsobject.tgz # Add the _unarchive suffix to the ansistrano_deploy_via if your object is a package (ie: s3_unarchive)
+  ansistrano_gcs_object: gcsobject.tgz # Add the _unarchive suffix to the ansistrano_deploy_via if your object is a package (ie: gcs_unarchive)
   ansistrano_gcs_region: eu-west-1 # https://cloud.google.com/storage/docs/bucket-locations
   # Optional variables, omitted by default
   ansistrano_gcs_access_key: YOUR_GCS_ACCESS_KEY # navigate to Cloud console > Storage > Settings > Interoperability

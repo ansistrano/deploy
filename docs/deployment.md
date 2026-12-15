@@ -18,28 +18,28 @@ If everything has been set up properly, this command will create the following a
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100509145325
+|-- current -> ./releases/20100509145325Z
 |-- releases
-|   |-- 20100509145325
+|   |-- 20100509145325Z
 |-- shared
 ```
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100509150741
+|-- current -> ./releases/20100509150741Z
 |-- releases
-|   |-- 20100509150741
-|   |-- 20100509145325
+|   |-- 20100509150741Z
+|   |-- 20100509145325Z
 |-- shared
 ```
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100512131539
+|-- current -> ./releases/20100512131539Z
 |-- releases
-|   |-- 20100512131539
-|   |-- 20100509150741
-|   |-- 20100509145325
+|   |-- 20100512131539Z
+|   |-- 20100509150741Z
+|   |-- 20100509145325Z
 |-- shared
 ```
 
@@ -72,29 +72,29 @@ Let's see three deployments with an `ansistrano_keep_releases: 2` configuration:
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100509145325
+|-- current -> ./releases/20100509145325Z
 |-- releases
-|   |-- 20100509145325
+|   |-- 20100509145325Z
 |-- shared
 ```
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100509150741
+|-- current -> ./releases/20100509150741Z
 |-- releases
-|   |-- 20100509150741
-|   |-- 20100509145325
+|   |-- 20100509150741Z
+|   |-- 20100509145325Z
 |-- shared
 ```
 
 ```
 -- /var/www/my-app.com
-|-- current -> /var/www/my-app.com/releases/20100512131539
+|-- current -> ./releases/20100512131539Z
 |-- releases
-|   |-- 20100512131539
-|   |-- 20100509150741
+|   |-- 20100512131539Z
+|   |-- 20100509150741Z
 |-- shared
 ```
 
-See how the release `20100509145325` has been removed.
+See how the release `20100509145325Z` has been removed.
 
