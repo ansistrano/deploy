@@ -1,7 +1,7 @@
 ---
 - name: Thanks to all our generous sponsors!
   debug:
-    msg: "Ansistrano is funded by: Rigor Guild, Holaluz"
+    msg: "Ansistrano is free and open source thanks to its sponsors: https://ansistrano.com/docs/sponsors"
   run_once: true
 
 - name: Please consider sponsoring Ansistrano
