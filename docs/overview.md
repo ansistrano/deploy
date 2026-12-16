@@ -107,7 +107,7 @@ Features
 Main workflow
 -------------
 
-Ansistrano follows the release workflow Capistrano made popular: each deployment builds a complete release in its own folder and then switches a `current` symlink to it.
+Each deployment builds a complete release in its own folder and then switches a `current` symlink to it.
 
 * Setup phase: Creates the folder structure to hold your releases
 * Code update phase: Puts the new release into your hosts
