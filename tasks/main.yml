@@ -1,7 +1,10 @@
 ---
+# ansible_failed_result outlives the rescue that set it, so remember its value
+# to tell, in the rescue below, whether this host failed in this deployment
 - name: ANSISTRANO | Mark release as not activated
   set_fact:
     ansistrano_release_activated: false
+    ansistrano_failed_result_before_deploy: "{{ ansible_failed_result | default({}) }}"
 
 - block:
     - include_tasks: "{{ ansistrano_before_setup_tasks_file | default('empty.yml') }}"
@@ -109,11 +112,11 @@
               args:
                 removes: "{{ ansistrano_release_path }}"
 
-    # ansible_failed_result is undefined on hosts that only got here because
-    # another host failed with any_errors_fatal
+    # Hosts that only got here because another host failed with
+    # any_errors_fatal have no failed result of their own
     - fail:
         msg: >-
-          {% if ansible_failed_result is defined -%}
+          {% if ansible_failed_result is defined and ansible_failed_result != ansistrano_failed_result_before_deploy -%}
           Deployment failed in task
           {{ ansible_failed_task.name | default('unknown task') }}:
           {{ ansible_failed_result.msg | default(ansible_failed_result | string) }}
