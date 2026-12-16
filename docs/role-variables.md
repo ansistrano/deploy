@@ -128,6 +128,7 @@ vars:
   ansistrano_after_symlink_tasks_file: "{{ playbook_dir }}/<your-deployment-config>/my-after-symlink-tasks.yml"
   ansistrano_before_cleanup_tasks_file: "{{ playbook_dir }}/<your-deployment-config>/my-before-cleanup-tasks.yml"
   ansistrano_after_cleanup_tasks_file: "{{ playbook_dir }}/<your-deployment-config>/my-after-cleanup-tasks.yml"
+  ansistrano_on_failure_tasks_file: "{{ playbook_dir }}/<your-deployment-config>/my-on-failure-tasks.yml"
 ```
 
 `{{ playbook_dir }}` is an Ansible variable that holds the path to the current playbook.
