@@ -98,20 +98,22 @@ If you are also using it, please let us know via a PR to this document.
 Features
 --------
 
-* Rollback in seconds (with ansistrano.rollback role)
-* Customize your deployment with hooks before and after critical steps
-* Save disk space keeping a maximum fixed releases in your hosts
+* Atomic releases: a release only goes live when the `current` symlink is switched
+* Rollback in seconds with the ansistrano.rollback role
+* Hooks before and after every step of the deployment
+* Keep a fixed number of releases on your hosts, and clean up failed ones automatically
 * Choose between copy, rsync, rsync_direct, Git, SVN, Mercurial, HTTP download, Amazon S3 or Google Cloud Storage deployment strategies (optional unarchive step included)
 
 Main workflow
 -------------
 
-Ansistrano deploys applications following the Capistrano flow.
+Ansistrano follows the release workflow Capistrano made popular: each deployment builds a complete release in its own folder and then switches a `current` symlink to it.
 
 * Setup phase: Creates the folder structure to hold your releases
 * Code update phase: Puts the new release into your hosts
-* Symlink phase: After deploying the new release into your hosts, this step changes the `current` softlink to new the release
-* Cleanup phase: Removes any old version based in the `ansistrano_keep_releases` parameter (see "Role Variables")
+* Symlink shared phase: Links the shared files and folders into the new release
+* Symlink phase: Changes the `current` softlink to the new release, which is now live
+* Cleanup phase: Removes old releases based on the `ansistrano_keep_releases` parameter (see "Role Variables")
 
 ![Ansistrano Flow](ansistrano-flow.png)
 
