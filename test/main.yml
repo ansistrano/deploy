@@ -6,3 +6,4 @@
 - import_playbook: download-test.yml
 - import_playbook: svn-test.yml
 - import_playbook: hg-test.yml
+- import_playbook: any-errors-fatal-test.yml

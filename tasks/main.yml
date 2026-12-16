@@ -46,6 +46,25 @@
 
     - include_tasks: funding.yml
   rescue:
+    # With any_errors_fatal, a failure on another host sends this host to the
+    # rescue too, possibly right after its own symlink switch succeeded and
+    # before the flag above was set. Never remove the release current points to.
+    - name: ANSISTRANO | Check where current points after the failure
+      stat:
+        path: "{{ ansistrano_deploy_to }}/{{ ansistrano_current_dir }}"
+        get_checksum: false
+      register: ansistrano_current_after_failure
+      when:
+        - ansistrano_release_path is defined
+        - not ansistrano_release_activated
+
+    - name: ANSISTRANO | Keep the release that current already points to
+      set_fact:
+        ansistrano_release_activated: true
+      when:
+        - ansistrano_current_after_failure.stat.islnk | default(false)
+        - ansistrano_current_after_failure.stat.lnk_target in ['./' ~ ansistrano_version_dir ~ '/' ~ ansistrano_release_version, ansistrano_release_path]
+
     - name: ANSISTRANO | Remove failed release
       file:
         path: "{{ ansistrano_release_path }}"
@@ -90,8 +109,14 @@
               args:
                 removes: "{{ ansistrano_release_path }}"
 
+    # ansible_failed_result is undefined on hosts that only got here because
+    # another host failed with any_errors_fatal
     - fail:
         msg: >-
+          {% if ansible_failed_result is defined -%}
           Deployment failed in task
           {{ ansible_failed_task.name | default('unknown task') }}:
           {{ ansible_failed_result.msg | default(ansible_failed_result | string) }}
+          {%- else -%}
+          Deployment aborted because it failed on another host
+          {%- endif %}
