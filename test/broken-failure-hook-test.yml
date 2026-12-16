@@ -5,6 +5,7 @@
 - name: When the failure hook cannot be loaded
   hosts: localhost
   connection: local
+  become: false # sudo may not find the ansible command
   vars:
     broken_hook: "{{ playbook_dir }}/tasks/broken-on-failure.yml"
     deploy_to: "/tmp/broken-failure-hook"
