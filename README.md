@@ -7,9 +7,17 @@ Ansistrano
 [![Month Deployments](https://img.shields.io/badge/dynamic/json.svg?label=month&uri=https%3A%2F%2Fansistrano.com%2Finfo&query=deployments.month&colorB=green&suffix=%20deployments)](https://ansistrano.com)
 [![Today Deployments](https://img.shields.io/badge/dynamic/json.svg?label=today&uri=https%3A%2F%2Fansistrano.com%2Finfo&query=deployments.today&colorB=green&suffix=%20deployments)](https://ansistrano.com)
 
-**ansistrano.deploy** and **ansistrano.rollback** are Ansible roles to manage application deployments with a Capistrano-style workflow.
+**Atomic releases and instant rollbacks for PHP, Python, Ruby and Node.js applications, straight from Ansible.**
 
-Ansistrano supports `rsync`, `rsync_direct`, `copy`, `copy_unarchive`, `git`, `svn`, `hg`, `download`, `download_unarchive`, `s3`, `s3_unarchive`, `gcs`, and `gcs_unarchive`, plus rollback hooks and release pruning.
+Ansistrano is a pair of Ansible roles, **ansistrano.deploy** and [**ansistrano.rollback**](https://github.com/ansistrano/rollback): every deployment goes into its own timestamped folder, goes live with a single symlink switch, and can be rolled back in seconds.
+
+* **Atomic releases.** A release only becomes live when the `current` symlink is switched, so users never see a half-uploaded release.
+* **Rollback in seconds.** The previous release is still on disk; rolling back is just pointing `current` at it again.
+* **Hooks everywhere.** Run your own tasks before and after each step: install dependencies, warm caches, run migrations, reload PHP-FPM or notify your team.
+* **Many ways to ship code.** Push with `rsync`, `rsync_direct` or `copy`, pull from `git`, `svn` or `hg`, or fetch a build artifact with `download`, `s3` or `gcs`, optionally unarchiving it (`copy_unarchive`, `download_unarchive`, `s3_unarchive`, `gcs_unarchive`).
+* **Disk-friendly.** Keep only the last N releases and clean up failed ones automatically.
+
+Full documentation: **[ansistrano.com](https://ansistrano.com)**
 
 ![Ansistrano Flow](docs/ansistrano-flow.png)
 
@@ -35,6 +43,8 @@ $ ansible-galaxy install --force ansistrano.deploy ansistrano.rollback
 
 Documentation
 -------------
+
+The complete, searchable documentation lives at [ansistrano.com](https://ansistrano.com). The same topics are also kept in this repository:
 
 Project overview:
 
@@ -74,6 +84,11 @@ Examples and resources:
 * [Sample projects](docs/examples.md#sample-projects)
 * [They're talking about us](docs/community.md#theyre-talking-about-us)
 * [Other resources](docs/community.md#other-resources)
+
+Sponsors
+--------
+
+Ansistrano is free and open source thanks to its [sponsors](https://ansistrano.com/docs/sponsors). If it saves your company time or money, please consider [sponsoring Ansistrano on GitHub](https://github.com/sponsors/ansistrano).
 
 Other
 -----
