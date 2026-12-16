@@ -1,0 +1,22 @@
+---
+# Regression test: the failure message must not repeat the output of a task
+# that hides it with no_log.
+- name: When a task with no_log fails the deployment
+  hosts: all
+  vars:
+    ansistrano_deploy_to: "/tmp/no-log-failure"
+    ansistrano_before_setup_tasks_file: "{{ playbook_dir }}/tasks/fail-with-no-log.yml"
+  tasks:
+    - name: Attempt the deployment
+      block:
+        - name: Deploy with the local-ansistrano role
+          include_role:
+            name: local-ansistrano
+        - name: Reject an unexpectedly successful deployment
+          fail:
+            msg: "The deployment should have failed before setup"
+      rescue:
+        - name: Assert the failure names the task and hides its output
+          assert:
+            that:
+              - "ansible_failed_result.msg == 'Deployment failed in task Fail with a secret: the output is hidden because the task sets no_log'"
