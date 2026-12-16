@@ -1,0 +1,43 @@
+---
+# Regression test: a deployment that fails before it starts a release must not
+# remove the live release of another app deployed earlier in the same run.
+- name: Given a first app with a live release
+  hosts: all
+  vars:
+    ansistrano_deploy_to: "/tmp/second-app-failure/first-app.com"
+  pre_tasks:
+    - name: Clean up previous runs
+      file:
+        path: /tmp/second-app-failure
+        state: absent
+  roles:
+    - { role: local-ansistrano }
+
+- name: When deploying a second app fails before its release is started
+  hosts: all
+  vars:
+    ansistrano_deploy_to: "/tmp/second-app-failure/second-app.com"
+    ansistrano_before_setup_tasks_file: "{{ playbook_dir }}/tasks/fail-before-setup.yml"
+  tasks:
+    - name: Attempt a deployment that fails before setup
+      block:
+        - name: Deploy with the local-ansistrano role
+          include_role:
+            name: local-ansistrano
+      rescue:
+        - name: Report the expected deployment failure
+          debug:
+            msg: "Deployment failed as expected"
+    - name: Stat the release the first app's current points to
+      stat:
+        path: /tmp/second-app-failure/first-app.com/current/REVISION
+      register: st
+    - name: Assert the first app's live release was kept
+      assert:
+        that:
+          - st.stat.exists
+        fail_msg: "The second app's failed deployment removed the first app's live release"
+    - name: Clean up
+      file:
+        path: /tmp/second-app-failure
+        state: absent

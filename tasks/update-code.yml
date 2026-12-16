@@ -7,9 +7,12 @@
   when: ansistrano_release_version is not defined
   delegate_to: 127.0.0.1
 
+# ansistrano_release_path outlives the role, so on its own it doesn't tell
+# whether it comes from this deployment or from an earlier one in the same run
 - name: ANSISTRANO | Get release path
   set_fact:
     ansistrano_release_path: "{{ ansistrano_releases_path }}/{{ ansistrano_release_version }}"
+    ansistrano_release_started: true
 
 - include_tasks: "update-code/{{ ansistrano_deploy_via | default('rsync') }}.yml"
 
