@@ -67,6 +67,8 @@ The tasks in `ansistrano_on_failure_tasks_file` run after the failed release has
 
 The hook runs once for each host. With `any_errors_fatal` and ansible-core 2.17 or newer, it also runs on the hosts that were stopped because another one failed, and the message says so. With ansible-core 2.16 those hosts continue their deployment. The hook does not run for hosts that became unreachable, or if cleaning up the failed release fails.
 
+The file is also loaded at the start of every deployment, with its tasks skipped, so that invalid YAML or a module that is not installed stops the deployment before it creates anything. This does not find errors that only appear when the tasks run, or errors in files that the hook loads with `include_tasks`.
+
 Variables in custom tasks
 -------------------------
 

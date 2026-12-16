@@ -7,6 +7,17 @@
     ansistrano_release_activated: false
     ansistrano_failed_result_before_deploy: "{{ ansible_failed_result | default({}) }}"
 
+# Ansible only loads an included file when it reaches it. Load the failure hook
+# now, skipping its tasks, so that a broken one stops the deployment here. The
+# message is defined because delegate_to is evaluated even for skipped tasks
+- name: ANSISTRANO | Check that the failure hook can be loaded
+  include_tasks:
+    file: "{{ ansistrano_on_failure_tasks_file | default('empty.yml') }}"
+    apply:
+      when: false
+  vars:
+    ansistrano_failure_message: ""
+
 - block:
     - include_tasks: "{{ ansistrano_before_setup_tasks_file | default('empty.yml') }}"
 
