@@ -1,0 +1,5 @@
+---
+- name: Fail with a secret
+  fail:
+    msg: "Intentional test failure with a-secret-value"
+  no_log: true

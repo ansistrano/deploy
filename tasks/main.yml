@@ -120,7 +120,11 @@
           {% if ansible_failed_result is defined and ansible_failed_result != ansistrano_failed_result_before_deploy -%}
           Deployment failed in task
           {{ ansible_failed_task.name | default('unknown task') }}:
+          {% if ansible_failed_task.no_log | default(false) -%}
+          the output is hidden because the task sets no_log
+          {%- else -%}
           {{ ansible_failed_result.msg | default(ansible_failed_result | string) }}
+          {%- endif %}
           {%- else -%}
           Deployment aborted because it failed on another host
           {%- endif %}
