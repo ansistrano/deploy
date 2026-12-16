@@ -1,0 +1,85 @@
+---
+# Regression test for #420: with any_errors_fatal, a failed symlink switch on
+# one host must not delete the release another host already switched to.
+# It adds a second host, so it must run after every other test.
+- name: Given a second host and a release already deployed on both
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Add a second local host
+      add_host:
+        name: second-host
+        ansible_connection: local
+        ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      run_once: true
+
+- name: Given a previous release on both hosts
+  hosts: all
+  gather_facts: false
+  vars:
+    ansistrano_deploy_to: "/tmp/any-errors-fatal/{{ inventory_hostname }}"
+    ansistrano_release_version: "11111111111111Z"
+  roles:
+    - { role: local-ansistrano }
+
+- name: When the symlink switch fails on one host only with any_errors_fatal
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true
+  vars:
+    ansistrano_deploy_to: "/tmp/any-errors-fatal/{{ inventory_hostname }}"
+    ansistrano_release_version: "22222222222222Z"
+    # The parent folder doesn't exist on second-host, so its switch fails
+    ansistrano_current_dir: "{{ 'missing/current' if inventory_hostname == 'second-host' else 'current' }}"
+  tasks:
+    - name: Attempt the deployment
+      block:
+        - name: Deploy with the local-ansistrano role
+          include_role:
+            name: local-ansistrano
+        - name: Reject an unexpectedly successful deployment
+          fail:
+            msg: "The deployment should have failed on second-host"
+      rescue:
+        - name: Record the failure message
+          set_fact:
+            deployment_failure_message: "{{ ansible_failed_result.msg }}"
+
+    # Checked in this play: after any_errors_fatal, Ansible leaves the host
+    # that didn't fail itself out of the following plays.
+    - name: Stat the new release's REVISION file through current
+      stat:
+        path: "{{ ansistrano_deploy_to }}/current/REVISION"
+      register: st_current
+      when: inventory_hostname != 'second-host'
+    - name: Assert current still resolves to the new release
+      assert:
+        that:
+          - st_current.stat.exists
+        fail_msg: "The release current points to was removed by the rescue"
+      when: inventory_hostname != 'second-host'
+    - name: Stat the unused release on the host that failed
+      stat:
+        path: "{{ ansistrano_deploy_to }}/releases/22222222222222Z"
+      register: st_unused
+      when: inventory_hostname == 'second-host'
+    - name: Assert the unused release was removed
+      assert:
+        that:
+          - not st_unused.stat.exists
+      when: inventory_hostname == 'second-host'
+    - name: Assert each host reported why it failed
+      assert:
+        that:
+          - "deployment_failure_message == 'Deployment aborted because it failed on another host'"
+      when: inventory_hostname != 'second-host'
+    - name: Assert the host that failed reported the failed task
+      assert:
+        that:
+          - "deployment_failure_message.startswith('Deployment failed in task ANSISTRANO | Change softlink to new release')"
+      when: inventory_hostname == 'second-host'
+    - name: Clean up
+      file:
+        path: /tmp/any-errors-fatal
+        state: absent
+      run_once: true
