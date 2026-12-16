@@ -1,8 +1,9 @@
 ---
 # ansible_failed_result outlives the rescue that set it, so remember its value
 # to tell, in the rescue below, whether this host failed in this deployment
-- name: ANSISTRANO | Mark release as not activated
+- name: ANSISTRANO | Mark release as not started and not activated
   set_fact:
+    ansistrano_release_started: false
     ansistrano_release_activated: false
     ansistrano_failed_result_before_deploy: "{{ ansible_failed_result | default({}) }}"
 
@@ -58,7 +59,7 @@
         get_checksum: false
       register: ansistrano_current_after_failure
       when:
-        - ansistrano_release_path is defined
+        - ansistrano_release_started
         - not ansistrano_release_activated
 
     - name: ANSISTRANO | Keep the release that current already points to
@@ -73,7 +74,7 @@
         path: "{{ ansistrano_release_path }}"
         state: absent
       when:
-        - ansistrano_release_path is defined
+        - ansistrano_release_started
         - not ansistrano_release_activated
         - not (ansistrano_keep_failed_release | default(false) | bool)
 
@@ -81,7 +82,7 @@
     # release pruning (both of which pick releases by mtime) never select them
     - name: ANSISTRANO | Keep failed release outside the releases folder
       when:
-        - ansistrano_release_path is defined
+        - ansistrano_release_started
         - not ansistrano_release_activated
         - ansistrano_keep_failed_release | default(false) | bool
       block:
