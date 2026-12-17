@@ -1,0 +1,4 @@
+---
+# Ansible loads this file for every playbook in this folder. Tests must not
+# send anonymous usage stats to ansistrano.com.
+ansistrano_allow_anonymous_stats: false
