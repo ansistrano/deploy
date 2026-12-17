@@ -71,7 +71,13 @@
     - name: Assert each host reported why it failed
       assert:
         that:
-          - "deployment_failure_message == 'Deployment aborted because it failed on another host'"
+          - "deployment_failure_message == expected_message"
+      vars:
+        # ansible-core 2.16 lets the other hosts finish their deployment
+        expected_message: >-
+          {{ 'The deployment should have failed on second-host'
+             if ansible_version.full is version('2.17', '<')
+             else 'Deployment aborted because it failed on another host' }}
       when: inventory_hostname != 'second-host'
     - name: Assert the host that failed reported the failed task
       assert:
