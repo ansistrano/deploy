@@ -1,0 +1,33 @@
+---
+# Regression test: a failure hook that cannot be loaded must stop the deployment
+# at the start, not when the hook is needed. Such a hook stops the whole Ansible
+# run, even inside a block with a rescue, so deploy in a separate process.
+- name: When the failure hook cannot be loaded
+  hosts: localhost
+  connection: local
+  become: false # sudo may not find the ansible command
+  vars:
+    broken_hook: "{{ playbook_dir }}/tasks/broken-on-failure.yml"
+    deploy_to: "/tmp/broken-failure-hook"
+  tasks:
+    - name: Attempt the deployment
+      command:
+        argv:
+          - ansible
+          - localhost
+          - --module-name=include_role
+          - --args=name=local-ansistrano
+          - "--extra-vars=ansistrano_deploy_to={{ deploy_to }}"
+          - "--extra-vars=ansistrano_on_failure_tasks_file={{ broken_hook }}"
+        chdir: "{{ playbook_dir }}"
+      register: deployment
+      failed_when: deployment.rc == 0
+    - name: Check whether the deployment created anything
+      stat:
+        path: "{{ deploy_to }}"
+      register: st_deploy_to
+    - name: Assert the hook stopped the deployment before it created anything
+      assert:
+        that:
+          - broken_hook in deployment.stdout ~ deployment.stderr
+          - not st_deploy_to.stat.exists

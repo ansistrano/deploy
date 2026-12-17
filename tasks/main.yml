@@ -7,6 +7,17 @@
     ansistrano_release_activated: false
     ansistrano_failed_result_before_deploy: "{{ ansible_failed_result | default({}) }}"
 
+# Ansible only loads an included file when it reaches it. Load the failure hook
+# now, skipping its tasks, so that a broken one stops the deployment here. The
+# message is defined because delegate_to is evaluated even for skipped tasks
+- name: ANSISTRANO | Check that the failure hook can be loaded
+  include_tasks:
+    file: "{{ ansistrano_on_failure_tasks_file | default('empty.yml') }}"
+    apply:
+      when: false
+  vars:
+    ansistrano_failure_message: ""
+
 - block:
     - include_tasks: "{{ ansistrano_before_setup_tasks_file | default('empty.yml') }}"
 
@@ -115,11 +126,12 @@
 
     # Hosts that only got here because another host failed with
     # any_errors_fatal have no failed result of their own
-    - fail:
-        msg: >-
+    - name: ANSISTRANO | Describe the failure
+      set_fact:
+        ansistrano_deployment_error: >-
           {% if ansible_failed_result is defined and ansible_failed_result != ansistrano_failed_result_before_deploy -%}
           Deployment failed in task
-          {{ ansible_failed_task.name | default('unknown task') }}:
+          {{ ansible_failed_task.name | default('unknown task', true) }}:
           {% if ansible_failed_task.no_log | default(false) -%}
           the output is hidden because the task sets no_log
           {%- else -%}
@@ -128,3 +140,15 @@
           {%- else -%}
           Deployment aborted because it failed on another host
           {%- endif %}
+
+    # A failing hook must not replace the error of the deployment
+    - block:
+        - include_tasks: "{{ ansistrano_on_failure_tasks_file | default('empty.yml') }}"
+          vars:
+            ansistrano_failure_message: "{{ ansistrano_deployment_error }}"
+      rescue:
+        - debug:
+            msg: "The tasks in ansistrano_on_failure_tasks_file failed"
+
+    - fail:
+        msg: "{{ ansistrano_deployment_error }}"

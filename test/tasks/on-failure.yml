@@ -1,0 +1,16 @@
+---
+- name: Stat the failed release
+  stat:
+    path: "{{ ansistrano_release_path }}"
+  register: st_failed_release
+- name: Assert the failed release was cleaned up before the hook
+  assert:
+    that:
+      - not st_failed_release.stat.exists
+- name: Record the failure message
+  copy:
+    content: "{{ ansistrano_failure_message }}"
+    dest: "{{ ansistrano_deploy_to }}/failure-message.txt"
+- name: Fail the hook itself
+  fail:
+    msg: "Intentional test failure in the failure hook"

@@ -7,5 +7,6 @@
 - import_playbook: svn-test.yml
 - import_playbook: hg-test.yml
 - import_playbook: no-log-failure-test.yml
+- import_playbook: broken-failure-hook-test.yml
 - import_playbook: second-app-failure-test.yml
 - import_playbook: any-errors-fatal-test.yml
