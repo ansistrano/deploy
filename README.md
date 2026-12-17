@@ -76,6 +76,7 @@ Rollback and hooks:
 
 * [Rolling back](docs/rollback.md#rolling-back)
 * [Hooks: custom tasks](docs/hooks.md#hooks-custom-tasks)
+* [When a deployment fails](docs/hooks.md#when-a-deployment-fails)
 * [Variables in custom tasks](docs/hooks.md#variables-in-custom-tasks)
 
 Examples and resources:
